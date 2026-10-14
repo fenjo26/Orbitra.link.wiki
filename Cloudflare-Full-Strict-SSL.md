@@ -157,5 +157,5 @@ Orbitra regenerates nginx config automatically. If it doesn't update:
 
 ## See Also
 
-- [Domains & SSL](Домены-и-SSL) - Let's Encrypt issuance (Russian)
+- [Domains & SSL](Domains-and-SSL) - Let's Encrypt issuance (Russian)
 - ORB-014 - HTTPS on the origin for parked domains

@@ -4,7 +4,7 @@ This document explains what the Cloak stream schema does on every click: how the
 money/safe decision is made, what gets written to the database, and where to
 look in the panel when traffic does not behave the way you expect.
 
-Related: [cloaking.md](Клоакинг) (operator guide, Russian), [architecture.md](Архитектура).
+Related: [cloaking.md](Cloaking) (operator guide, Russian), [architecture.md](Architecture).
 
 ---
 
@@ -133,4 +133,4 @@ migration of existing ones), so reports stay clean while nothing is invisible.
 - **Signed test links** (`?_t=…&_dbg=1&_geo=XX`, v1.6.4) — run the real pipeline, including the cloak decision, without writing a click; the `_dbg` page shows every filter's vote.
 - **Verdict shown only for judged clicks** (v1.6.17) — the click card and traffic log show route, verdict and reasons only for clicks a cloak stream actually evaluated.
 
-The Russian operator guide is [cloaking.md](Клоакинг).
+The Russian operator guide is [cloaking.md](Cloaking).

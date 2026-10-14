@@ -199,5 +199,5 @@ argument used as the fallback: `getOffer(null, 'https://example.com')`.
 
 ---
 
-See also: [Landing pages](Landing-pages) · [Cloaking](Клоакинг) ·
+See also: [Landing pages](Landing-pages) · [Cloaking](Cloaking) ·
 [API](REST-API)

@@ -27,6 +27,19 @@ cron and troubleshooting.
 - The click (a Click Log row + attribution cookies) is written **before** the redirect to the
   storefront, so the push subscription, funnel beacons and the hop to the offer
   are attributed to the real click.
+- `manifest.webmanifest` (renderer v17) is built for Chrome's **rich install
+  sheet** (Android 94+ / desktop 105+): besides the base fields it declares
+  `id`, `lang`, `description` (with the `{value}` macros resolved) and
+  `display_override`, and lists every storefront screenshot that passes
+  Chrome's sheet constraints (each side 320–3840px, side ratio ≤ 2.3) as
+  `screenshots` with a `narrow`/`wide` form factor. The editor's
+  **Install readiness** card shows the same verdict live.
+- Browsers without a native install prompt get an instructions overlay:
+  Firefox/Opera on Android see the browser-menu steps (iOS sees the Safari
+  steps while `ios_flow = instruction`), and in-app webviews (Instagram,
+  Facebook, TikTok, generic WebView) get a dismissible
+  "open this page in your browser" card — the funnel underneath keeps
+  running.
 
 ### 1.2 The builder
 
@@ -41,6 +54,7 @@ blocks:
 | Actions | Install-button action: to the offer / to a campaign / to a URL / nowhere (`action_target`), auto-redirect timers |
 | Push | Enable the push subscription on the app screen (`push_enabled`) |
 | Domain | Domain binding (see §2) + the offer for the direct domain |
+| Readiness | A live checklist of what the native install sheet will look like: icon, description, screenshot sizes, push keys, domain binding |
 
 The **Preview** button renders the config draft with the production renderer —
 a live preview of the storefront and the screen (auto/iOS platform) without saving.
@@ -162,7 +176,9 @@ Messages are broadcast templates. Two kinds:
   from the event.
 
 Message fields: title (≤250), body (≤400), icon (a URL, conveniently from the
-Gallery), click-through link, segment, the "active" flag.
+Gallery), banner image (a URL — Android Chrome shows it as a large picture on
+the notification; iOS ignores it silently), click-through link, segment,
+country and language targeting, the "active" flag.
 
 **Segments** are computed from the subscriber's conversion counters at the moment of
 queueing:
@@ -174,10 +190,46 @@ queueing:
 | `reg1dep0` | registered, no deposit |
 | `reg1dep1` | registered and deposited |
 
+**Targeting** (migration 60) narrows any segment further at queue time:
+`countries` — a comma list of ISO codes matched against the subscriber's geo
+(`US, DE`), `languages` — 2-letter browser-language codes matched by primary
+subtag (`en` matches a subscriber stored as `en-US`). Empty list = no
+constraint. Junk entries are dropped on save, never stored.
+
 The body supports macros expanded **at send time**:
 `{variant1|variant2}` (random choice, nesting ≤10), `{Random=(X,Y)}`,
 `{subid}` and other click macros — one message gives every recipient
 its own text.
+
+### 3.3.1 Push clicks and the message CTR
+
+Every notification the SW shows carries the delivery ids in its `data`
+(`subid`, `message_id`, `sid`). Tapping it fires one beacon
+(`/pixel.gif?action=pwa&kind=pushclick`) **before** the navigation, so the tap
+is counted even though the browser immediately leaves for the offer:
+
+- `clicks.push_clicks` + `push_click_at` on the click row (throttled to one
+  count per 10 minutes, like reopen counting) — this is the ROI number:
+  subscribers → clicks → conversions, all on one funnel;
+- `push_sends.clicked_at` on the delivery row — the Messages table renders
+  **Push clicks** per message with the click-through percentage;
+- the PWA funnel card totals include the landing's push clicks.
+
+### 3.3.2 Unsubscribing
+
+The notification itself carries an **Unsubscribe** action button (localized,
+baked into the landing's SW; iOS ignores actions — tapping the notification
+there still opens). Pressing it POSTs the browser's endpoint to the public
+`/push_unsubscribe` ingest, which sets `is_active = 0` (idempotent; the keys
+stay, so the panel can re-activate). There is also a standalone public page
+`/push-unsubscribe?endpoint=<urlencoded>` — it renders a confirm button (the
+deactivation is a POST behind it, so a prefetched link never unsubscribes
+anyone) and can be linked from anywhere.
+
+The generated SW also serves a **dedicated offline page** for failed
+navigations (localized, with a Retry button) instead of the stale cached
+listing — a cached store page would beacon a stale click id and its CTA cannot
+work offline anyway.
 
 ### 3.4 Sending: the queue and the cron
 
@@ -259,9 +311,85 @@ tab.
   web-push library (npm) decrypts with our code, HKDF per RFC 5869,
   record size limits (body ≤ 4096 bytes — the Apple/FCM limit).
 - `tests/push_macros_test.php` — macros and segment SQL.
+- `tests/push_api_test.php` — message CRUD, geo/language targeting, the
+  pushclick pixel (throttle + `push_sends.clicked_at`), `/push_unsubscribe`
+  and the public unsubscribe page, RBAC.
 - `tests/push_base_test.php` — the `/push_subscribe` validator, migrations, static files.
 - `tests/push_cron_test.php` — queue, retries, subscription expiry.
 - `tests/pwa_landing_test.php` — SW handlers, `{vapid_public}` substitution at
   serve time, the `Service-Worker-Allowed` header.
 - `tests/domain_pwa_test.php` — root rendering of a bound domain, cookies,
   organic clicks, binding priorities.
+
+## Leaving the in-app browser (renderer v19+)
+
+A PWA cannot be installed inside the FB/IG/TikTok webview — every webview visit is a guaranteed funnel loss. With *Auto-open in browser* on (default), the landing leaves immediately: Android through an `intent://` into Chrome (current URL as the fallback), iOS 17+ through `x-safari-https://`; older iOS keeps the instruction card. The escape URL carries the click id, and the external browser **continues the same click** — no second click, no split funnel. The PWA funnel card shows *attempts* and *success rate* (returns in a real browser). Only the money side ever escapes: a safe page keeps serving the safe content.
+
+## Delivery and conversion attribution
+
+- **Viewed**: the service worker beacons the moment it actually shows the notification (`push_sends.viewed_at`) — *shown %* and CTR-from-views are honest, not inferred.
+- **Conversions per push** (`core/PushAttribution.php`): a conversion on the subscriber's click counts for the push when it lands within the attribution window after the push **click** (recommended; `send` mode also available) — the *last* click before the conversion wins. Window: `push_attribution_hours` (1–720, default 72). FTD = the subscriber's first deposit, repeats count as re-deposits. The deposit stays attributed to the ad click too — campaign reports are unaffected.
+- A banner warns when delivery drops below 50%: 404/410 endpoints are deactivated automatically on send attempts, the base heals itself.
+
+## Offer macros in push text
+
+`{offer.value}` / `{offer.value1}` / `{offer.value2}` resolve from the **offer's per-country table** (Country → bonus / freespins / currency; empty country = universal fallback) by the subscriber's country, through the offer the subscription's click went to. The message editor has a live preview for a chosen country + offer. Without context the macro stays visible — never silently blank.
+
+## Sending at the subscriber's local time
+
+The subscription stores the device's IANA timezone (older rows: derived from the geo country). A message with *Send at subscriber's local time* waits out the quiet hours — by default 23:00–08:00 local (`push_quiet_hours`) — and sends in the first allowed minute. The requeue keeps the row pending (`last_code=quiet`), it never fails.
+
+
+## Operator's own push notifications (panel PWA)
+
+Everything above pushes to **landing subscribers**. The panel itself is also a
+PWA (installable from the browser), and Users & Profile → Profile →
+**Push notifications** lets the operator receive web push on their own devices — conversion alerts and
+day/week/month digests — no Telegram needed.
+
+- **Where**: the Notifications page (avatar menu → Notifications, or the gear
+  menu) — subtab *Push to phone*, personal for every user; the Telegram
+  subtab (admin-only) holds the bot's chats and digest schedule. The Profile
+  keeps a pointer card; the Push page carries a "these are landing
+  subscribers" note pointing here.
+- **Install**: the panel ships a manifest (`<panel>?orbitra_manifest=1`) and
+  the same `/sw.js`. When the browser offers installation, an *Install* pill
+  appears in the navbar; iOS Safari is guided by the card's instructions
+  (Share → Add to Home Screen). Admins can generate the shared VAPID keys
+  right in the card (contact included) — no detour to the Push page.
+- **Enable on this device** subscribes the browser through the panel service
+  worker. The VAPID keypair is **shared** with the landing push base (Push
+  page → Subscribers → keys) — one keypair, two audiences; no keys yet is the
+  card's first hint. On iOS, notifications work only inside the installed app.
+- **Conversion alerts**: a push per matching postback (status badges —
+  `sale`, `deposit`, … — and campaign IDs; empty = everything). Sent
+  synchronously from the postback, like the Telegram alerts; a 404/410
+  endpoint retires the device automatically.
+- **Digests**: daily (today), weekly (the last complete week, Mon–Sun, sent
+  on Monday) and monthly (the last complete month, sent on the 1st) — clicks,
+  conversions, revenue, profit — at the user's local `digest_time`. Windows
+  are computed in the user's profile timezone (DST-safe) and compared against
+  the UTC `clicks.created_at`; excluded safe-page hits are left out exactly as
+  on the dashboard (`orbitraSafePagePredicate`). A missed Monday / 1st (cron
+  down, digest just switched on) catches up on the next tick. Sent by
+  `cli/push_cron.php`; the `admin_push_digest_log` sent-marker makes a double
+  send impossible.
+- Tables: `admin_push_subs`, `admin_push_settings`, `admin_push_digest_log`
+  (migration 69) — kept strictly apart from `push_subscriptions` (those are
+  landing visitors). API actions: `admin_push_state`, `admin_push_subscribe`,
+  `admin_push_unsubscribe`, `admin_push_settings_save`, `admin_push_test`.
+- Core: `core/AdminPushNotify.php`; the panel `sw.js` handles `push` and
+  `notificationclick` (same-origin links only). Tests:
+  `php tests/admin_push_test.php`.
+
+## Telegram weekly/monthly digests (migration 70)
+
+The admin bot's daily summary grew two siblings, on the Notifications page →
+Telegram: weekly (the last complete week, sent on Monday) and monthly (the
+last complete month, sent on the 1st); only the send time is configurable.
+All Telegram times — daily included — are read in the timezone of the first
+admin's profile, not server time. Per-chat toggles mirror the
+`/weekly on|off` and `/monthly on|off` bot commands; once-per-window
+delivery is locked by `tg_digest_log` (unique chat × period × window). Totals
+come from the same `AdminPushNotify::digestWindow()/windowStats()` helper the
+push digests use, so Telegram and push can never disagree on the numbers.

@@ -2,11 +2,26 @@
 
 Orbitra is a self-hosted traffic and conversion tracker: campaigns and streams, cloaking, landing pages and PWA, postbacks, cost import, reports. It runs on a single inexpensive VPS (PHP + SQLite + Nginx) and is Keitaro-compatible via Click API, campaign tokens, and templates.
 
-This documentation is current for **v1.8.0**. For what changed in each version, see the [CHANGELOG](https://github.com/fenjo26/Orbitra.link/blob/main/CHANGELOG.md).
+This documentation is current for **v1.8.8**. For what changed in each version, see the [CHANGELOG](https://github.com/fenjo26/Orbitra.link/blob/main/CHANGELOG.md).
 
 ```bash
 wget -O orbitra-install.sh https://raw.githubusercontent.com/fenjo26/Orbitra.link/main/install.sh && bash orbitra-install.sh
 ```
+
+## Beginner guides (step by step, with screenshots)
+
+New to Orbitra? Start with **[Beginner's guide: start here](Beginner-guide)**.
+
+- [Your first campaign, step by step](Guide-first-campaign) — domain, network, offer, source, campaign, test link, postback
+- [Connecting a domain](Guide-connecting-a-domain) · [Offers and affiliate networks](Guide-offers-and-affiliate-networks)
+- [Postbacks: what to tell your affiliate manager](Guide-postbacks)
+- [Streams: how traffic is distributed](Guide-streams-and-traffic-distribution) · [Stream filters](Guide-stream-filters)
+- [Cloaking for beginners](Guide-cloaking-for-beginners) · [Landing pages](Guide-landing-pages)
+- [PWA apps](Guide-PWA-apps) · [Push notifications to PWA users](Guide-push-notifications)
+- [Content Gallery](Guide-content-gallery) · [Creatives and creative testing](Guide-creatives-and-creative-testing)
+- [Metrics cheat sheet](Metrics-cheat-sheet) · [Glossary of abbreviations](Glossary)
+- [Geo databases](Guide-geo-databases) · [AI assistant (MCP)](Guide-AI-assistant-MCP)
+- 🇷🇺 [Все гайды на русском](https://github.com/fenjo26/Orbitra.link/blob/main/docs/ru/guide-start-here.md)
 
 ## Getting started
 
@@ -19,10 +34,12 @@ wget -O orbitra-install.sh https://raw.githubusercontent.com/fenjo26/Orbitra.lin
 
 - [Campaigns and streams](Campaigns-and-streams) — filters, schemas, rotation, test links
 - [Cloaking](Cloaking) · [How the cloaker works](How-the-cloaker-works) (EN)
+- [Browser check](Browser-check) — bots, VMs and emulators caught by contradictions in the browser
 - [Landing pages](Landing-pages) (EN) — landing types, `{offer}`, macros, the JS adapter, LeadForge
 - [Tracking Client (PHP)](Tracking-Client-PHP) (EN) — `kclient.php`
 - [PWA landing pages and Web Push](PWA-and-Web-Push) · [PWA Funnel](PWA-Funnel) (EN)
 - [Content gallery](Content-gallery)
+- [Session recordings and click heatmaps](Session-recordings-and-heatmaps) — replays of real visits, click and scroll maps, storage limits
 
 ## Conversions and money
 
@@ -36,6 +53,7 @@ wget -O orbitra-install.sh https://raw.githubusercontent.com/fenjo26/Orbitra.lin
 ## Analytics
 
 - [Reports, logs, and metrics](Reports-and-logs)
+- [Session recordings and click heatmaps](Session-recordings-and-heatmaps)
 
 ## Infrastructure
 

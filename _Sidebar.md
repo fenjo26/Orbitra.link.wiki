@@ -2,20 +2,42 @@
 
 **[Home](Home)**
 
+**Beginner guides**
+- [Start here](Beginner-guide)
+- [First campaign](Guide-first-campaign)
+- [Domain](Guide-connecting-a-domain)
+- [Offers & networks](Guide-offers-and-affiliate-networks)
+- [Postbacks](Guide-postbacks)
+- [Streams](Guide-streams-and-traffic-distribution)
+- [Filters](Guide-stream-filters)
+- [Cloaking basics](Guide-cloaking-for-beginners)
+- [Landings](Guide-landing-pages)
+- [PWA](Guide-PWA-apps)
+- [Push to PWA users](Guide-push-notifications)
+- [Content Gallery](Guide-content-gallery)
+- [Creatives & testing](Guide-creatives-and-creative-testing)
+- [Metrics cheat sheet](Metrics-cheat-sheet)
+- [Glossary](Glossary)
+- [Geo databases](Guide-geo-databases)
+- [AI assistant (MCP)](Guide-AI-assistant-MCP)
+
 **Getting started**
 - [Quick start](Quick-start)
 - [Install & update](Install-and-update)
 - [Migrating from Keitaro](Migrating-from-Keitaro)
+- [Migrating from Binom](Migrating-from-Binom)
 - [Feature overview](Features)
 
 **Traffic**
 - [Campaigns & streams](Campaigns-and-streams)
 - [Cloaking](Cloaking)
+- [Browser check](Browser-check)
 - [Landing pages](Landing-pages)
 - [Tracking Client (PHP)](Tracking-Client-PHP)
 - [PWA & Web Push](PWA-and-Web-Push)
 - [PWA Funnel](PWA-Funnel)
 - [Conversion popups](Conversion-popups)
+- [Session recordings & heatmaps](Session-recordings-and-heatmaps)
 - [Content gallery](Content-gallery)
 - [Creatives library](Creatives-Library)
 - [External PWA & Telegram channels](External-PWA-and-Telegram-Channels)

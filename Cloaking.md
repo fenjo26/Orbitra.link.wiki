@@ -51,12 +51,16 @@ Applied after the passive layers; a mismatch means the safe page (`TARGETING_SAF
 
 Off by default. The visitor first receives the safe page and moves to the money page via a one-time signed link (TTL 5 minutes) only after executing JS. `navigator.webdriver = true` stays on the safe page. So does anything that does not execute JS. The price is one extra hop for every live visitor.
 
+With the [browser check](Browser-check) on (Settings → Bots), the same step also collects browser signals: in Soft or Strict mode a virtual machine, emulator or spoofed phone gets the safe page here, with a `bc_*` reason. The stream's *Browser check* field can turn it off for this stream only.
+
+**Preloader.** While the JS step runs (a fraction of a second) the visitor sees a loading page, configured per stream under *JS Challenge Preloader*: the built-in page, or your own HTML with a live preview. Historically this step reused the safe page's HTML — that markup is still shown when no preloader is configured, so existing campaigns keep their look; pick *Custom HTML* to override it. The verification probe is injected into your HTML automatically — do not add your own redirect scripts, they race the signed link.
+
 ### Recording and reports
 
 | Setting | Default | What it does |
 |---|---|---|
 | **Record Safe Page clicks** | on | Safe-page hits are written with `is_safe_page = 1`. Turn it off and they will not reach the database |
-| **Exclude Safe Page clicks from reports** | on | Hits stay in the click log but do not count as visits or anything derived from them (uniques, bots, empty referers, cost, CPV). They never appear in "Clicks" |
+| **Exclude Safe Page clicks from reports** | on | Hits stay in the click log but drop out of every report metric — clicks, visits, uniques, bots, empty referers, cost, CPV. A safe hit is still a visit to the campaign link, so with the box off it counts in "Clicks" too (since 1.8.5 clicks count every visit) |
 
 Even when hits are not written, the suppressed-hit counter (`cloak_suppressed_stats`) counts them per campaign, stream, day, and verdict — "zero clicks" will not hide the real traffic.
 
@@ -66,6 +70,7 @@ Even when hits are not written, the suppressed-hit counter (`cloak_suppressed_st
 - **Signatures (User-Agent)** — substrings.
 - **Global Bot ISP blacklist** — one provider per line. Too-short and too-generic strings (`Inc`, `LLC`) are ignored: they would match almost every ISP.
 - **Data-center and crawler IP ranges** — published ranges of AWS, Google Cloud and Googlebot, Bing, Azure, Oracle, DigitalOcean, Facebook, Telegram, OpenAI, Cloudflare, Apple Private Relay, and others from [lord-alfred/ipranges](https://github.com/lord-alfred/ipranges). Updated daily by the `ipranges_cron.php` cron (manually via the "Update now" button or `php ipranges_cron.php --force`), stored in `var/ipranges/`. Until the lists are downloaded, the layer is inactive.
+- **Browser check** — Off / Observe only / Soft / Strict: bots, VMs and emulators caught by contradictions in the browser. → [Browser check](Browser-check)
 - **Treat VPN ASN as a bot signal** — on by default. Turn it off if your audience widely sits behind a commercial VPN.
 
 ## Diagnostics

@@ -139,6 +139,36 @@ cron and writes the version to `/etc/orbitra/server-setup-version`. Running it
 again is safe. `install.sh` calls the same script, so new
 installations get the same thing.
 
+## After updating to 1.8.4: nginx hardening (October 2026 advisories)
+
+Nothing to run on the server: the update itself regenerates the nginx vhost
+without the `alias` directive and reloads nginx (through the same verified
+path a domain save uses). What remains is the **operating system** half of
+the October 2026 advisories — the nginx package itself (rated up to CVSS
+9.2), the kernel and the CA trust store — which only the operator can
+update:
+
+```bash
+apt update && NEEDRESTART_MODE=a apt upgrade -y   # Debian/Ubuntu; dnf upgrade on the RHEL family
+systemctl reload nginx
+reboot                                             # loads the fixed kernel
+nginx -v                                           # fixed: 1.31.7+ mainline / 1.30.6+ stable
+```
+
+Distro builds may backport the fix without bumping the version — check with
+`apt changelog nginx`. The dashboard shows a dismissible banner until the
+running nginx reports a fixed version (when a shell is available to read it).
+The tracker is not affected by the PostgreSQL / Redis / Node.js items of the
+same digest: it runs PHP + SQLite and ships no Node.js on the server.
+
+## After updating to 1.8.3: session recordings for whole sites
+
+Nothing to run on the server. The update adds the [campaign-level session recordings](Session-recordings-and-heatmaps) with the *One click per visit* visit gluing and the consent mode, all **off by default** — click statistics and recordings change only where you switch them on yourself. No cron to add: cleanup still rides the incoming recordings.
+
+## After updating to 1.8.2: browser check
+
+Nothing to run on the server. The update adds the [browser check](Browser-check) but leaves it **off** on an existing install, so routing doesn't change by itself. Admins see a one-time banner on the dashboard: *Turn on soft mode* switches it on, *Learn more* opens Settings → Bots, *Not now* hides the banner (the mode can be changed in Settings → Bots at any time). A fresh installation starts in soft mode.
+
 ## Update integrity
 
 - `composer.phar` is not kept in the repository: the installer downloads the version pinned in `install.sh` (`COMPOSER_VER`) and verifies `COMPOSER_SHA256`; a mismatch stops the installation. An already existing `/var/www/orbitra/composer.phar` is used as is.

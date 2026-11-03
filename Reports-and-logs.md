@@ -7,7 +7,7 @@ All reports, charts and logs show time in a single zone: the one selected in the
 ## Dashboard
 
 - **Cards and chart** — visits, clicks, conversions, revenue, cost, profit for the period. The set of cards and the chart metric are configured in the dashboard settings.
-- **"Campaigns / Offers / Landings / Sources" blocks** — top 10. Clicking a column header sorts by clicks, uniques, conversions or name — and the full list is sorted before the top is cut. The sorting is remembered per block.
+- **"Campaigns / Offers / Landings / Sources" blocks** — top 10. Clicking a column header sorts by clicks, uniques, conversions or name — and the full list is sorted before the top is cut. The sorting is remembered per block. Clicking a row opens that entity's settings — a campaign straight in its multi-tab editor, an offer, landing or source on its page with the editor already open (a PWA landing opens in its own constructor); a read-only user lands on the plain list page.
 - **Latest clicks** — by default: event ID, date and time, campaign, OS (logo), browser (logo), IP, destination. The gear icon opens column selection (geo, device type, raw User-Agent and domain are also available). Columns can be dragged by the handle and resized; double-clicking the edge resets the width.
 - If no geo database is installed, or only Sypex Geo is, a banner at the top suggests connecting one.
 
@@ -31,7 +31,9 @@ Streams deleted before the version with stable IDs show up as "Deleted stream #N
 
 ## Logs
 
-**⚙ → Logs**, tabs: traffic, postbacks, S2S, system, audit.
+**⚙ → Logs**, tabs: traffic, postbacks, S2S, system, audit, session recordings.
+
+The **Session recordings** tab lists replays of recorded visits with filters, sorting, pagination and bulk delete; see [Session recordings and click heatmaps](Session-recordings-and-heatmaps).
 
 ### Traffic log
 
@@ -52,18 +54,21 @@ Opens from a click ID in the dashboard, logs and postback journal:
 - the domain the click arrived on;
 - time in the panel's zone with the zone name plus a separate UTC line; landing view time, offer click time, and time to offer;
 - time on landing and scroll depth;
+- a **Session recording** button when the landing recorded this visit ([Session recordings](Session-recordings-and-heatmaps));
 - all click parameters, with ad network IDs first;
-- the cloaking verdict and reasons — only if cloaking judged the click.
+- the cloaking verdict and reasons — only if cloaking judged the click;
+- the **browser check** verdict and its signs (GPU, platform, timezone), when the click was checked ([Browser check](Browser-check)).
 
 ## How metrics are calculated
 
 | Metric | Definition |
 |---|---|
-| **Visits** | All campaign hits, including landing and safe page views (unless safe hits are excluded from reports) |
-| **Clicks** | The offer funnel: direct offers clicked (from the catalog or by direct URL) plus landing views from which the visitor actually went to the offer. "Show text / 404" actions and safe pages are not clicks |
+| **Clicks** | Every visit to the campaign link, whatever stream served it (as in Keitaro, since 1.8.5). Safe-page hits drop out when "Exclude Safe Page clicks from reports" is on |
+| **Visits** | The same hits as Clicks — kept as a separate column as the CPV/EPV denominator |
+| **Offer clicks, LP clicks** | The offer funnel: direct offer hops plus landing views from which the visitor actually went to the offer |
 | **Uniques** | Separate per campaign, stream and globally |
 | **CPC, CR, EPC** | Divided by clicks |
-| **CPV, EPV** | Divided by visits |
+| **CPV, EPV** | Divided by visits — equal to CPC and EPC now that every visit is a click |
 | **ROI** | Profit ÷ cost |
 | **Margin** | Profit ÷ revenue |
 | **Real LP / offer clicks, Real LP CTR** | Only clicks with a recorded landing → offer transition |
@@ -73,9 +78,9 @@ Opens from a click ID in the dashboard, logs and postback journal:
 | **Popup shown / CTR / clicks / closed / conversions** | See [Conversion popups](Conversion-popups) |
 | **PWA screen views** | See [PWA Funnel](PWA-Funnel) |
 
-Custom formulas — **Settings → Custom Metrics**.
+Custom formulas — **Settings → Custom Metrics**. A beginner-friendly explanation of every column: [Metrics cheat sheet](Metrics-cheat-sheet).
 
-If "Exclude Safe Page clicks from reports" is enabled in the campaign, safe hits leave visits and everything computed from them ([Cloaking](Cloaking#recording-and-reports)).
+If "Exclude Safe Page clicks from reports" is enabled in the campaign, safe hits leave clicks, visits and everything computed from them ([Cloaking](Cloaking#recording-and-reports)).
 
 ## System status
 

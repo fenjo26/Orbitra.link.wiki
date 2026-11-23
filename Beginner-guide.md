@@ -55,8 +55,9 @@ The full list of abbreviations (CPA, RevShare, FTD, EPC…) is in the [Glossary]
 9. [PWA apps](Guide-PWA-apps) and [push notifications to PWA users](Guide-push-notifications)
 10. [Content Gallery](Guide-content-gallery)
 11. [Creatives: tracking them and testing them in one campaign](Guide-creatives-and-creative-testing)
-12. [Metrics cheat sheet](Metrics-cheat-sheet) and the [Glossary](Glossary)
-13. [Geo databases](Guide-geo-databases) — install them on day one
-14. [AI assistant (MCP)](Guide-AI-assistant-MCP) — manage the tracker in plain language
+12. [LeadForge](Guide-LeadForge) and the [CRM](Guide-CRM) — for offers sold through an order form
+13. [Metrics cheat sheet](Metrics-cheat-sheet) and the [Glossary](Glossary)
+14. [Geo databases](Guide-geo-databases) — install them on day one
+15. [AI assistant (MCP)](Guide-AI-assistant-MCP) — manage the tracker in plain language
 
 > 💡 Want to click around before installing? The live demo is at [demo.orbitra.link/admin.php](https://demo.orbitra.link/admin.php) (login `admin`, password `password`, data is reset from time to time).

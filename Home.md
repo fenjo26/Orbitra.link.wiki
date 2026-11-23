@@ -2,7 +2,7 @@
 
 Orbitra is a self-hosted traffic and conversion tracker: campaigns and streams, cloaking, landing pages and PWA, postbacks, cost import, reports. It runs on a single inexpensive VPS (PHP + SQLite + Nginx) and is Keitaro-compatible via Click API, campaign tokens, and templates.
 
-This documentation is current for **v1.8.8**. For what changed in each version, see the [CHANGELOG](https://github.com/fenjo26/Orbitra.link/blob/main/CHANGELOG.md).
+This documentation is current for **v2.1.2**. For what changed in each version, see the [CHANGELOG](https://github.com/fenjo26/Orbitra.link/blob/main/CHANGELOG.md).
 
 ```bash
 wget -O orbitra-install.sh https://raw.githubusercontent.com/fenjo26/Orbitra.link/main/install.sh && bash orbitra-install.sh
@@ -20,6 +20,7 @@ New to Orbitra? Start with **[Beginner's guide: start here](Beginner-guide)**.
 - [PWA apps](Guide-PWA-apps) · [Push notifications to PWA users](Guide-push-notifications)
 - [Content Gallery](Guide-content-gallery) · [Creatives and creative testing](Guide-creatives-and-creative-testing)
 - [Metrics cheat sheet](Metrics-cheat-sheet) · [Glossary of abbreviations](Glossary)
+- [LeadForge: landings with an order form](Guide-LeadForge) · [CRM and anti-shaving](Guide-CRM)
 - [Geo databases](Guide-geo-databases) · [AI assistant (MCP)](Guide-AI-assistant-MCP)
 - 🇷🇺 [Все гайды на русском](https://github.com/fenjo26/Orbitra.link/blob/main/docs/ru/guide-start-here.md)
 

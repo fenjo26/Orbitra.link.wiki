@@ -64,7 +64,8 @@ Each stream card shows visits, uniques, bots, and the share of campaign traffic 
 | **Bot** | The bot detector at maximum sensitivity (the same one used in cloaking) |
 | **IP address** | Addresses and CIDR, IPv4 and IPv6 |
 | **Provider (ISP)** | Compared against the visitor's ISP and ASN (requires the ASN database) |
-| **Connection type** | From geo-database data |
+| **Connection type** | `mobile`, `wifi` (fixed broadband), `dialup`, `corporate`. Needs a source that knows it: a commercial IP2Location BIN or an uploaded mobile-operator list (see [Administration → Geo databases](Administration#geo-databases)). Without one the filter does not vote |
+| **Mobile operator** | Substring match on the visitor's operator (`megafon`, `vodafone`, `t-mobile`). Same sources as the connection type. A visitor with no operator is simply "not this operator" |
 | **Referer**, **Keyword** | Compared against the click's value |
 | **URL parameter** | Any link parameter by name. Case-insensitive exact match, `*` — any characters, "Empty" — the parameter is missing or empty |
 | **Day of week**, **Time** | By the visitor's local time (time zone from the geo database; without it, server time) |
@@ -106,6 +107,20 @@ Set on the offer. Macros and the SSRF check are the same for all types.
 
 The **Auto** switch next to a stream's offer or landing list enables automatic weight recalculation by a metric: confirmed sales, CR, EPV, EPC, or ROI (ROI requires costs). Configurable: the window in days, the minimum number of sales before taking part in the split, the lower and upper bounds of the share, and the recalculation interval. Recalculation is done by the `rotation_optimiser_cron.php` cron; the decision log is visible in the stream card. While "Auto" is on, manual weight entry is locked.
 
+When **Telegram reports** is on in the conditions, the optimiser sends a message to the admin bot's alert chats (those with `/notify on`) when weights move — which items, old → new share, the metric behind it — at most once an hour per list. Every move stays in the stream card's log. The campaign list marks campaigns with auto-optimisation on with a ⇄ icon.
+
+### Campaign rules
+
+Campaign editor → Settings → **Rules**: "if these numbers over the last N hours, then …". Ready rules (*Offer spends without sales*, *Campaign in the red*, *Traffic stopped*, *Stop-loss*) open the form prefilled.
+
+- **What to watch** — the campaign as a whole, or each offer / each landing that is on in the campaign's stream rotations, separately.
+- **Conditions** — up to 5, all must hold: spend, clicks, conversions, sales, registrations, deposits, revenue, profit, ROI, CR, EPC. Numbers are the report's own (safe-page traffic excluded the same way). ROI with no spend never fires.
+- **Then** — *only notify in Telegram*; *pause the campaign* (same as the pause toggle; the ad network keeps spending — the form warns); *switch it off in the split* (the offer/landing gets paused in every stream of the campaign; the last enabled item of a stream is never switched off).
+- **Do not repeat for** — the same target is not acted on again by this rule for that long; **Check** — how often.
+
+**Check now** shows which targets would fire right now without doing anything. The rule's history is under the list. Rules run from `rotation_optimiser_cron.php`, so existing installs need no new crontab line. The campaign list marks campaigns with active rules with a ⚡ icon.
+
+
 ### Other stream settings
 
 - **Collect clicks** — when disabled, the visitor still gets a direction, but the click is not written (there is nothing to attach a conversion to).
@@ -131,9 +146,10 @@ Every campaign has a token (32 hex characters). Integration scripts (`click.php`
 
 ## Duplicate protection
 
-- A repeat click from the same visitor (campaign + IP + User-Agent) within 2 seconds is not written as a second row; the redirect receives the ID of the already-recorded click.
+- A repeat click from the same visitor (campaign + IP + User-Agent) within 2 seconds is not written as a second row; the redirect receives the ID of the already-recorded click. The window is the **Duplicate-click window** setting (**Settings → System**, 0–10 seconds, default 2): `0` records every request as its own row. For load tests of the "each request recorded separately" kind (CPA.RIP), set it to `0` — otherwise repeats inside the window are legitimately collapsed into the first click and the per-request check fails.
 - Browser prefetch/prerender requests are served but not written.
 - If the database is busy (`database is locked`), the click goes to `var/spool/clicks.log`, and the `cli/click_spool_cron.php` cron writes it within a minute.
+- A postback that arrives for such a click before it lands is not lost: it is accepted with `200`, shown in **Logs → Incoming postbacks** as *Waiting for click*, and processed by the same cron as soon as the click is in the database — with the time the postback was received. If the click never arrives, the row is closed as *No click found* after two hours.
 
 ## Bulk operations
 

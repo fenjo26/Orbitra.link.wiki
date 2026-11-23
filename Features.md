@@ -13,7 +13,7 @@ A short overview with links to detailed pages. The per-version change history is
 - **Landing pages** — local (ZIP and the built-in editor), external, preload, action, PHP; the `{offer}` macro, passing the choice made on the landing into `sub_id_N`, time on page. → [Landing pages](Landing-pages), [Tracking Client (PHP)](Tracking-Client-PHP)
 - **PWA landing pages and Web Push** — a store-style app builder with a rich native install sheet (your screenshots inside Chrome's install prompt, a live install-readiness check), a screen funnel, a localized offline page and in-app-browser guidance, your own subscriber base and push campaigns on your own VAPID keys with push-click tracking, per-message CTR, geo/language targeting, banner images and one-tap unsubscribe. → [PWA and Web Push](PWA-and-Web-Push), [PWA Funnel](PWA-Funnel), [Content gallery](Content-gallery)
 - **Conversion popups** — each campaign's own popup with the offer button (editor → Popup tab): template, text & amount, image, timing, a live preview and a readiness hint; popup funnel statistics and a design × text variant dimension; Settings → Plugins holds the overview and the template for new popups. → [Conversion popups](Conversion-popups)
-- **Session recordings and click heatmaps** — Clarity-style replays of real visits (mouse, scroll, clicks) recorded on your own server: per-landing switch and, since v1.8.3, a per-campaign switch for whole sites with `tracking.js` (multi-page visits glued into one click and one recording, per-page click heatmaps, filters by traffic source and page); share of visitors, recording window, storage limits that overwrite the oldest recordings; an opt-in EU cookie-consent mode (`OrbitraReplay.consent()` / `revoke()`); form fields masked in the browser; click heatmap and scroll map per landing. → [Session recordings](Session-recordings-and-heatmaps)
+- **Session recordings and click heatmaps** — Clarity-style replays of real visits (mouse, scroll, clicks) recorded on your own server: per-landing switch and, since v1.8.3, a per-campaign switch for whole sites with `tracking.js` (multi-page visits glued into one click and one recording, per-page click heatmaps, filters by traffic source and page); local offers uploaded to Orbitra record too — the offer page continues the landing's recording, and a direct-to-offer click records under the campaign switch; share of visitors, recording window, storage limits that overwrite the oldest recordings; an opt-in EU cookie-consent mode (`OrbitraReplay.consent()` / `revoke()`); form fields masked in the browser; click heatmap and scroll map per landing. → [Session recordings](Session-recordings-and-heatmaps)
 - **Social link preview** — messenger and social preview bots get your og:* card instead of the click flow; humans are routed as always. → [Campaigns and streams](Campaigns-and-streams#social-link-preview)
 - **Click API** — Keitaro-compatible campaign tokens, `click.php`, Click API v3, `kclient.php`.
 
@@ -27,9 +27,16 @@ A short overview with links to detailed pages. The per-version change history is
 - **Zone Killer** — per-campaign rules that surface (and in auto mode block through the network's API) the zones burning money; dry-run by default, with a block journal. → [Push & pop networks](Push-and-pop-networks#zone-killer)
 - **Revenue aggregator** — pulls revenue from affiliate-network dashboards without postbacks.
 
+## Leads and orders (form offers)
+
+- **LeadForge** — upload landing ZIPs (one or 50+ at once), it detects the source network and foreign scripts, then rebuilds the landing in one of three modes (Auto, Cross network swap, Raw clone patch): a generated `order.php` sends each lead straight to the network's API (Dr.Cash, Webvork, Leadbit, Everad, KMA, TerraLeads, LemonAD, Lucky.online, Ezaff, AdCombo or any custom POST API), with a GEO phone mask and validation, a localised thank-you page, the click-ID bridge and an end-to-end Auto QA score. Saved as a landing and/or a local offer. → [LeadForge guide](Guide-LeadForge), [Landing pages](Landing-pages#leadforge-20-landing-analyzer-js-validation--multi-network-bridge)
+- **CRM and anti-shaving vault** — every lead with the phone as typed and as delivered (E.164), the exact network request and response, attribution and the network's status from the postback; shave suspects, lost-in-transit and duplicate badges, an evidence pack for the network's support, manual leads, CSV export and a signed `/crm-ingest` endpoint for external forms. → [CRM guide](Guide-CRM)
+
 ## Analytics
 
 - Dashboard, campaign list with customizable columns, a report builder with ~40 dimensions, trends, cohorts. → [Reports, logs, and metrics](Reports-and-logs)
+- The dashboard has a **Countries (Top 10)** block; the columns of its top 10 tables are the user's pick (clicks, unique clicks, conversions by default; cost, revenue and profit for those with the finance right), and rows without data in the period are hidden by default.
+- **Reports** is an item of the main menu: the campaign report over all campaigns or one, and the conversions log with filters by geo, campaign, offer and site.
 - Dashboard data blocks are clickable: a row in the Campaigns / Offers / Landings / Sources tops opens that entity's settings (a campaign — straight in its multi-tab editor; a PWA landing — in its own constructor). → [Reports, logs, and metrics](Reports-and-logs)
 - A Keitaro-style click log: columns and filters on any parameter, CSV up to 100,000 rows, a click card with full device detail and the real direction.
 - An honest landing funnel: real clicks through, time to offer, time on page, "possible bots".
@@ -45,8 +52,9 @@ A short overview with links to detailed pages. The per-version change history is
 
 - Users with per-resource permissions and access to individual campaigns, two-factor login, API keys. → [Administration](Administration)
 - **Telegram bot** — notifications, a digest, commands with statistics. → [Telegram bot](Telegram-bot)
+- **AI assistant** — a chat in the panel on your own API key: reads the reports, writes variants for a landing text A/B test, sets stream shares and rotation weights, switches streams and campaigns — under the signed-in user's rights and with a confirmation in plain words before anything changes. → [AI assistant](ai-assistant)
 - **MCP** — connecting Claude and other AI assistants to the tracker. → [MCP](MCP)
-- **REST API** — ~290 actions. → [REST API](REST-API)
+- **REST API** — ~360 actions. → [REST API](REST-API)
 - A Facebook Ads Manager extension, 7 interface languages, themes.
 
 ## v1.7.1 additions

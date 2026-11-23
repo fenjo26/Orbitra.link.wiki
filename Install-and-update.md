@@ -18,13 +18,17 @@ Orbitra stores everything in a single SQLite file, so it needs significantly les
 
 | Clicks per day | RAM | CPU | Disk |
 |---|---|---|---|
-| up to ~100,000 | 1–2 GB | 1–2 vCPU | 20 GB SSD |
-| ~100,000 – 500,000 | 2–4 GB | 2 vCPU | 40 GB SSD |
-| ~500,000 – 1,000,000 | 4–8 GB | 4 vCPU | 80 GB SSD |
+| up to ~1,000,000 | 1–2 GB | 1–2 vCPU | 20 GB SSD |
+| ~1,000,000 – 5,000,000 | 2–4 GB | 2 vCPU | 40–80 GB SSD |
+| 5,000,000+ or heavy reporting during peaks | 4 GB+ | 4 vCPU | 80 GB+ SSD |
+
+The CPU column follows from the load test (~2.5 ms of CPU per click). Disk depends mostly on how much click history you keep, not on the click rate.
 
 > ✅ **Verified in practice:** Orbitra runs stably on a **2 vCPU / 2 GB RAM / 20 GB SSD** VPS (Ubuntu 24.04) with light traffic — a convenient and inexpensive starting point. The upper rows of the table are headroom for higher traffic, not a hard requirement.
 
-> 💡 **Why less than Keitaro?** Keitaro stores clicks in ClickHouse + Redis + MySQL, so its RAM requirements grow up to 64 GB at millions of clicks per day. In Orbitra everything lives in a single SQLite file — the bottleneck is not RAM but disk I/O and SQLite's single-threaded writes. For low and medium volumes (in WAL mode) this is enough; for sustained **millions of clicks per day** with heavy analytics, a columnar-DB tracker (like Keitaro) is architecturally the better fit.
+> 📈 **Measured, not guessed.** In our [load test](https://orbitra.link/blog/load-test/) on a **2 vCPU / 7 GB** server with a **3.9-million-click** database, Orbitra handled **480 clicks per second with zero errors** (p99 182 ms), and no click was lost. That is roughly **40 million clicks per day at peak rate**. One million clicks a day averages about 12 clicks per second, so even a 10× spike uses a quarter of that capacity. The ceiling on 2 vCPU is ~550–600 clicks/s, and it is set by CPU, not by SQLite locks: a write spool queue absorbs lock contention, so overload slows responses down but does not drop clicks.
+
+> 💡 **Why lower requirements than Keitaro?** Keitaro stores clicks in ClickHouse + Redis + MySQL, and its RAM requirements grow steeply with volume (up to 64 GB). Orbitra keeps everything in one SQLite file in WAL mode, with no separate database server to feed. **Where a ClickHouse-based tracker is genuinely stronger:** a cluster of several tracker servers writing to one database, and very heavy reports over months of tens of millions of rows while peak traffic is running. Heavy reports share the server with click processing (in the test, a reports page refreshed every 2 s lowered the ceiling to ~320 clicks/s).
 
 > 💡 When installing on a 1 GB RAM server, add 1–2 GB of swap: building the frontend (Vite) is the most memory-hungry step. The tracker itself runs fine on 1 GB.
 
@@ -138,6 +142,78 @@ gain root) with helpers that validate arguments, installs the click queue
 cron and writes the version to `/etc/orbitra/server-setup-version`. Running it
 again is safe. `install.sh` calls the same script, so new
 installations get the same thing.
+
+## Server setup v3: the cron package (background workers)
+
+Minimal cloud images can ship **without the cron package**, and every
+background worker — click spool, WAL checkpoints, postback/CAPI queue, SSL,
+geo updates, cost aggregation — is a line in the web user's crontab. The
+field report behind this step was a standard install where
+`crontab: command not found` had silently left every scheduling step a NOTE,
+and not a single background task had run since installation; the panel could
+only say "the checkpoint has not run for over 5 minutes".
+
+Since the release carrying `SERVER_SETUP_VERSION=3`, `install.sh` installs
+`cron` itself (a failure there is fatal, and the web user's crontab is
+verified to contain the spool worker before the install reports success).
+Existing servers get the same through the banner: the panel re-shows the
+one-time server-setup command until the script (now also installing cron,
+enabling the service and verifying the crontab) reports v3. The update
+button can never do this part — it runs as the web user and cannot install
+packages.
+
+To check a server by hand: `command -v crontab` must answer,
+`crontab -u www-data -l` must list `cli/click_spool_cron.php`, and
+`systemctl is-active cron` must say `active`. The panel's *System status*
+shows all three (the "Background tasks (cron)" row), and the
+`var/cache/wal_checkpoint.json` heartbeat appears within a minute of the
+cron actually running.
+
+The banner is not a one-shot either: it comes BACK whenever the panel can
+prove the background tasks are broken — the cron package gone, the spool
+line missing from the crontab, the service down, or a heartbeat that never
+appeared past a 15-minute grace window after the last setup run — even on a
+server whose setup marker already says v3, because the in-panel update can
+never reinstall a package. A server that merely rebooted (heartbeat briefly
+stale, cron healthy) does not trigger it.
+
+## Long sustained load: when the database log compacts (2.0.2)
+
+Under a sustained write burst the write-ahead log (WAL) grows **on purpose**:
+during load the writes are almost pure log appends, and folding a
+gigabyte-scale log mid-load is exactly what stalls clicks — the mon201 load
+stand caught a ~10 s writer pause that way. The checkpoint loop is three
+tiers (`core/wal_policy.php`):
+
+1. While the log is ≤ 1 GB — cheap zero-wait restarts, the everyday behavior
+   that keeps the log small at moderate traffic.
+2. Past 1 GB the log folds only at a **quiet moment**: growth under 2 MB/s on
+   average over the last 10 s. The `-wal` file itself shrinks (TRUNCATE)
+   only when the log is nearly still — under 0.2 MB/s.
+3. A **forced fold** exists for disk-space safety alone: when the log passes
+   50% of the partition's free space, or free space drops below 2 GB. Web
+   requests never truncate the log — only the cron worker does.
+4. A **disk-space divert** (2.1): when the same risk condition fires and the
+   forced fold cannot converge under sustained load, the cron worker creates
+   `var/cache/wal_divert`. Clicks go to the spool file instead of the
+   database — the log stops growing, folds in one passive pass, the flag
+   lifts and the spool replays in chunks (gated by the WAL size, so a large
+   backlog drains over multiple ticks without re-triggering the divert).
+   Postbacks for spooled clicks do not expire while the spool is non-empty.
+   **Known degradation:** while clicks are in the spool, uniqueness and
+   debounce checks cannot see them — a returning visitor during the divert
+   is counted as unique. This is deliberate: the alternative is losing the
+   disk and every click with it.
+
+**Limitation:** with a background above ~50 unique clicks/s (≈ 2 MB/s of log
+growth) after a peak, the log compacts only when traffic subsides or when
+the space guard fires — until then the `-wal` file keeps the peak's size on
+disk. While traffic continues the file is simply reused from the start, so
+it costs no extra space; it is only disk *occupancy* that stays high.
+
+*System status* shows the log size against free disk space, warns once the
+log passes 10% of free space, and marks a big log that is waiting for a
+quiet moment to fold.
 
 ## After updating to 1.8.4: nginx hardening (October 2026 advisories)
 

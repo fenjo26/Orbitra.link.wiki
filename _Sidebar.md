@@ -16,10 +16,13 @@
 - [Push to PWA users](Guide-push-notifications)
 - [Content Gallery](Guide-content-gallery)
 - [Creatives & testing](Guide-creatives-and-creative-testing)
+- [LeadForge](Guide-LeadForge)
+- [CRM](Guide-CRM)
 - [Metrics cheat sheet](Metrics-cheat-sheet)
 - [Glossary](Glossary)
 - [Geo databases](Guide-geo-databases)
 - [AI assistant (MCP)](Guide-AI-assistant-MCP)
+- [AI assistant (chat in the panel)](ai-assistant)
 
 **Getting started**
 - [Quick start](Quick-start)

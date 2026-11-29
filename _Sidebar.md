@@ -59,6 +59,7 @@
 
 **Infrastructure**
 - [Domains & SSL](Domains-and-SSL)
+- [Link checks](Link-checks)
 - [Cloudflare](Cloudflare)
 
 **Management**

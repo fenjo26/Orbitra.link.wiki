@@ -13,7 +13,7 @@ A landing is the page a visitor sees on the way to an offer. Orbitra serves four
 
 ## Local landings
 
-The archive is unpacked into `landings/<landing id>/`. The entry point is `index.html`, or `index.php` if PHP landings are enabled.
+The archive is unpacked into `landings/<landing id>/`. It can be taken back out at any time: **Download archive** (the ⭳ icon in the list, or the button next to *Upload ZIP* in the editor) streams the folder as one ZIP with the files exactly as they are stored — the same layout the upload expects. Local offers work the same way (`offer_download`). The file is written without temp files and without the `zip` extension; symlinks in the folder are never followed. The entry point is `index.html`, or `index.php` if PHP landings are enabled.
 
 ### Requirements
 
@@ -94,6 +94,7 @@ Landing editor → **Text A/B** (local landings). Pick a text on the page — th
 - The table shows views, **To offer** (share of visitors who clicked through to the offer), conversions and the chance each variant is best.
 - **Auto** mode moves traffic to the likely winner (Thompson sampling over click-through, re-weighed every 30 minutes from `rotation_optimiser_cron.php`) once every variant has 50 views; every variant keeps at least 5%. At 100+ views per variant and a 95% chance the winner gets a 🏆. **Even split** keeps equal shares.
 - If the control text disappears from the page (the landing was edited), the test pauses itself and the tab says so.
+- **Local offers** have the same tab — offer editor → **Text A/B** — for the page the tracker serves itself, with the share in % per variant (*Traffic*). The goal follows the page: on an offer page the visitor has already arrived, so the best text is the one that converts better; the table shows **CR** instead of *To offer*, and **Auto** follows the conversion rate. An offer that redirects to another server, like an external landing, only gets the explanation.
 
 ### Macros
 
@@ -139,6 +140,8 @@ The adapter rewrites that into an absolute link to the tracker and adds `_subid`
 ## Preload landings
 
 The tracker fetches your page server-side, injects `<base href>` so its images and styles still load from the original host, applies macros and serves the result under your domain — no redirect. Use `{offer}` for the offer link.
+
+The URL and every redirect it makes must point to a public address: private, loopback and reserved ranges are refused. When the page cannot be vetted, cannot be fetched or takes longer than 8 seconds, the visitor is redirected to the URL instead — the tracker never serves a page it did not check.
 
 ---
 

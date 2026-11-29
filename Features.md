@@ -45,6 +45,7 @@ A short overview with links to detailed pages. The per-version change history is
 
 - **Domains and SSL** — automatic Let's Encrypt, Cloudflare (multiple accounts), Namecheap and Dynadot with purchase and parking, backorder. → [Domains and SSL](Domains-and-SSL)
 - **One-command install** on Ubuntu / Debian, updates from the panel. → [Installation and updates](Install-and-update)
+- **Link checks** — the tracker opens its offers and domains on a schedule, follows the redirects and reports what stopped working; Telegram alerts, optional proxies. → [Link checks](Link-checks)
 - **Migration from Keitaro** with token preservation. → [Migrating from Keitaro](Migrating-from-Keitaro)
 - **Migration from Binom** via the v2 Public API — no dump file, the panel pulls campaigns with paths, rules and weights straight from the live tracker. → [Migrating from Binom](Migrating-from-Binom)
 
@@ -55,7 +56,7 @@ A short overview with links to detailed pages. The per-version change history is
 - **AI assistant** — a chat in the panel on your own API key: reads the reports, writes variants for a landing text A/B test, sets stream shares and rotation weights, switches streams and campaigns — under the signed-in user's rights and with a confirmation in plain words before anything changes. → [AI assistant](ai-assistant)
 - **MCP** — connecting Claude and other AI assistants to the tracker. → [MCP](MCP)
 - **REST API** — ~360 actions. → [REST API](REST-API)
-- A Facebook Ads Manager extension, 7 interface languages, themes.
+- A Facebook Ads Manager extension, 9 interface languages, themes.
 
 ## v1.7.1 additions
 
@@ -75,7 +76,7 @@ A short overview with links to detailed pages. The per-version change history is
 
 - **Operator web push**: the panel installs as an app (navbar Install pill / iOS guidance); every user can subscribe their own devices and receive conversion pushes (status/campaign filters) and day/week/month digests at their profile-local time. → [PWA and Web Push](PWA-and-Web-Push)
 - **Notifications page**: push (personal) + Telegram (admin: chats with per-chat toggles, link codes, digest schedule, channel rules) in one place, with entries from the avatar/gear menus, the Profile and the Push page; deep links `?tab=notifications&sub=…`.
-- **Telegram weekly/monthly digests**: the last complete week (Mon–Sun) and month, dated titles, `/weekly` `/monthly` commands in seven languages, once-per-window delivery with catch-up.
+- **Telegram weekly/monthly digests**: the last complete week (Mon–Sun) and month, dated titles, `/weekly` `/monthly` commands in nine languages, once-per-window delivery with catch-up.
 - **Digest honesty**: windows in the reader's timezone (push — profile; Telegram — first admin), safe-page hits of cloaked campaigns excluded, unique tray tags per conversion, tap-throughs to the conversions view / dashboard.
 
 ## v1.7.4 additions

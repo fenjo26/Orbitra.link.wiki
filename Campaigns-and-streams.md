@@ -16,6 +16,7 @@ The editor opens full-screen. On a wide screen (1280px and up) it is split into 
 | **Integrations** | Pixels (Facebook / TikTok etc., see [Facebook / Meta](Facebook-Meta)) and connecting cost synchronization ([Costs](Costs)) |
 | **Tracking** | Integration code generator: the tracking script, `kclient.js`, `kclient.php`, the pixel, banners (script / iframe), the WordPress plugin, widgets (a countdown timer, the "back button", exit-intent). Available after the first save — the code contains the campaign token |
 | **Popup** | The campaign's own [conversion popup](Conversion-popups): on/off (a dot on the tab while on), a live preview, four steps and an *Advanced* section |
+| **Rules** | The campaign's own [rules](#campaign-rules): notify in Telegram, pause the campaign, switch an offer or landing off in the split — a tab of their own (they used to sit at the bottom of **General**) |
 | **S2S Postbacks** | Outgoing postbacks to the traffic source, a postback tester, re-sending missed conversions — see [Postbacks and conversions](Postbacks-and-conversions) |
 | **Notes** | Free-form text |
 
@@ -103,6 +104,8 @@ Set on the offer. Macros and the SSRF check are the same for all types.
 | Form Submit | An auto-submitted POST form: tracking data in the request body |
 | curl proxy | The offer page served through your server with a `<base>` tag |
 
+**curl proxy** is the one type where the server itself fetches the offer page, so it follows the same rule as [preload landings](Landing-pages#preload-landings): the URL and every redirect must point to a public address, otherwise the visitor gets a plain redirect.
+
 ### Rotation with auto-optimization
 
 The **Auto** switch next to a stream's offer or landing list enables automatic weight recalculation by a metric: confirmed sales, CR, EPV, EPC, or ROI (ROI requires costs). Configurable: the window in days, the minimum number of sales before taking part in the split, the lower and upper bounds of the share, and the recalculation interval. Recalculation is done by the `rotation_optimiser_cron.php` cron; the decision log is visible in the stream card. While "Auto" is on, manual weight entry is locked.
@@ -111,7 +114,7 @@ When **Telegram reports** is on in the conditions, the optimiser sends a message
 
 ### Campaign rules
 
-Campaign editor → Settings → **Rules**: "if these numbers over the last N hours, then …". Ready rules (*Offer spends without sales*, *Campaign in the red*, *Traffic stopped*, *Stop-loss*) open the form prefilled.
+Campaign editor → **Rules** tab: "if these numbers over the last N hours, then …". Ready rules (*Offer spends without sales*, *Campaign in the red*, *Traffic stopped*, *Stop-loss*) open the form prefilled.
 
 - **What to watch** — the campaign as a whole, or each offer / each landing that is on in the campaign's stream rotations, separately.
 - **Conditions** — up to 5, all must hold: spend, clicks, conversions, sales, registrations, deposits, revenue, profit, ROI, CR, EPC. Numbers are the report's own (safe-page traffic excluded the same way). ROI with no spend never fires.
@@ -139,6 +142,8 @@ The signature is derived from the installation's postback key, so it survives a 
 ## Traffic simulation
 
 **⚙ → Traffic simulation**: set an IP, User-Agent, country, device, language, and URL parameters — the panel will show which stream fired and why, without recording anything.
+
+The simulation runs the same code as a live click — the stream filters (`core/stream_match.php`) and the cloak verdict (`orbitraCloakDecision`), including the cloak card's country, device and Bot ISP rules and its gate mode ("send clean visitors to the next stream"). It reads the **saved** configuration, so save the campaign first. To check a real request end to end, open the signed test link with `&_dbg=1` (above).
 
 ## Click API and campaign tokens
 

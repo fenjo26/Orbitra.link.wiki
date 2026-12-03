@@ -11,12 +11,25 @@ Orbitra transfers settings from Keitaro — affiliate networks, offers, domains,
 | Domains | Domains | Parking, HTTPS-only |
 | Groups | Campaign groups | Name |
 | Campaigns | Campaigns | Alias, **Click API token**, state, source |
-| Streams | Streams | Type, position, weight, schema, action, filters (including `sub_id_N` and parameter filters), "allow / deny" modes, associations with offers and landing pages |
+| Streams | Streams | Type, position, weight, schema, action, filters (including `sub_id_N` and parameter filters), "allow / deny" modes, AND / OR relation, associations with offers and landing pages |
 | Campaign postbacks | S2S Postbacks | URL, method, statuses |
 | Landing pages | Landing pages | Names and URLs |
 | Sources | Sources | Parameters |
 
 Not transferred: clicks and conversions, users, local landing files (only records about them). Filters that cannot be transferred are listed in the import report.
+
+Some Keitaro filters have no exact twin and are translated (since v2.2.6):
+
+- **OS** — Keitaro names fold into Orbitra families: OS X / Mac → macOS; Ubuntu, Fedora, Arch, Chrome OS, "Linux x86_64"… → Linux; "unknown" → Unknown. Windows Phone, Windows RT, Tizen, BlackBerry, Android firmwares such as CyanogenMod, FreeBSD and SunOS become a **User Agent** filter on their signature.
+- **Browser** — OkHttp, Headless Chrome, UC Browser, Opera Mini, Openwave, Android Browser and `@empty` become a **User Agent** filter; Chrome, Firefox, Safari, Edge, Opera, Internet Explorer stay a Browser filter. "Mobile Safari" is Safari on an iPhone or iPad only.
+- **Browser version** — a **User Agent** filter that matches the exact version (`/63.0.3239.84`).
+- **Proxy** — the **Bot** filter at medium sensitivity (it weighs proxy and VPN signals). Listed as approximate in the report.
+- **Device "Unknown"** — not transferred: Orbitra counts an unrecognised device as desktop.
+- **Country "Unknown"** — the Country filter's **Unknown** value; it matches visitors with no resolved country once a geo database is installed (since v2.2.10).
+- **Creative ID and Ad Campaign ID** — the Parameter filter on `creative_id` / `ad_campaign_id`, so an unreplaced `{{macro}}` there is caught.
+- **User Agent** — the strings are kept whole; a list is cut on line breaks, never on the `;` inside a User-Agent string.
+
+Where one Keitaro filter turns into two (a family part and a User Agent part), that happens only when the meaning holds — "allow" under OR, "deny" under AND; otherwise the part left out is named in the report. Streams imported before v2.2.6 keep their old filters: run the import again to update them.
 
 Keitaro's source and affiliate-network templates are already built into Orbitra — there is no need to transfer them ([Traffic sources and affiliate networks](Sources-and-networks)).
 
@@ -99,7 +112,7 @@ scp root@IP_KEITARO:/root/keitaro_orbitra_full.sql.gz $env:USERPROFILE\Downloads
 **⚙ → Migrations → Import from Keitaro (SQL dump)**:
 
 1. Choose a `.sql.gz` or `.sql` file. The dump is not executed as SQL — it is only parsed.
-2. Check what to import. **Keep campaign IDs** (Orbitra ID = Keitaro ID) only works on a clean installation where the campaign table is empty, including the archive.
+2. Check what to import. Campaigns, streams, landing pages, offers, domains and affiliate networks are on by default; a stream that shows a landing arrives empty unless landing pages are imported with it. **Keep campaign IDs** (Orbitra ID = Keitaro ID) only works on a clean installation where the campaign table is empty, including the archive.
 3. **Show preview** — a dry run without writing: how many objects of each type will be imported and which filters do not transfer.
 4. **Import into Orbitra**.
 

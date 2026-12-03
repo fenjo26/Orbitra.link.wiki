@@ -10,6 +10,8 @@
 - [Postbacks](Guide-postbacks)
 - [Streams](Guide-streams-and-traffic-distribution)
 - [Filters](Guide-stream-filters)
+- [White page for moderation](Guide-white-page-for-moderation)
+- [Keitaro filters in Orbitra](Guide-Keitaro-filters-in-Orbitra)
 - [Cloaking basics](Guide-cloaking-for-beginners)
 - [Landings](Guide-landing-pages)
 - [PWA](Guide-PWA-apps)

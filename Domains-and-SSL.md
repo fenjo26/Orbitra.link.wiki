@@ -14,8 +14,9 @@ The **server IP** is detected automatically. If the server is behind NAT or has 
 
 | Field | Meaning |
 |---|---|
-| **Index page** | The campaign that opens when the domain is visited without an alias |
+| **Index page** | The campaign that opens when the domain is visited without an alias. The list has a search by name, alias or ID |
 | **Catch 404** | Nonexistent paths of the domain also open the Index campaign instead of a 404 |
+| **Root static site** | A local (non-PWA) landing archive served directly at `/` and its subpaths (multi-page HTML, subfolders, CSS/JS/images, clean URLs and optional `404.html`) without `/lander/<slug>/`. Page views are not counted as clicks; live campaign aliases, explicit `?campaign_id=`, `/r/`, `/lander/`, `/offers/`, postbacks and admin routes keep priority. `{offer}` works only for a visitor who arrived through a campaign link. On nginx the tracker's own root files win over same-named site files (`sw.js`, `robots.txt`, any `.txt` or `.json` file), and folders named `data/`, `var/`, `core/`, `vendor/` are not reachable |
 | **Search robots** | Disallow (default: `noindex` and a `robots.txt` with `Disallow: /`) or allow indexing |
 | **HTTPS-only** | 301 from HTTP to HTTPS |
 | **Admin panel** | "Disallow" — the panel and `api.php` on this domain respond with 404, tracking keeps working. The panel stays available on other domains and by IP |
@@ -25,6 +26,18 @@ The **server IP** is detected automatically. If the server is behind NAT or has 
 | **Manage DNS via** | Which Cloudflare / Namecheap / Dynadot account parks this domain's A record |
 | **Group** | For sorting; groups can be renamed right in the list |
 | **PWA** | The domain can be bound to a PWA landing — it will serve the app from the root ([PWA and Web Push](PWA-and-Web-Push)) |
+
+## One owner per domain root
+
+The root of a domain — what a visit to `https://domain.com/` opens — has at most one owner: the Index page campaign, a static site, or a PWA bound to the domain. The panel and the API both refuse to add a second one (the API answers `domain_root_taken` with the holder in the way): free the root first, then bind the other. Campaigns and offers that ride the domain through their aliases are not owners, and neither are landings and PWAs opened by their own `/lander/<slug>/` path — there can be any number of those.
+
+A PWA bound to the domain owns its root only while it opens from it. Shown by its own path instead (the "In its folder" choice in the PWA builder), it takes no root: a site or a campaign may own the root above it, and the domain still holds that one PWA.
+
+A site is bound to a domain from either side: the "Root static site" field in the domain form, or the "Domain" block in the landing editor, where the domain is picked first and the switch under it says how the site answers there: from the domain root or in its folder (the path only). A site may open from several domains; a domain holds one site.
+
+The **Used by** column of the domain list shows the owner of each root and how many campaigns ride the domain.
+
+Deleting a landing frees the root it held: its site binding and its PWA binding come off every domain at once, and the domain can take a new landing right away. Restoring a landing from the archive does not give the root back; it is bound anew if the domain is still free.
 
 ## SSL
 

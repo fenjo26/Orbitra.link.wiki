@@ -2,7 +2,7 @@
 
 Orbitra is a self-hosted traffic and conversion tracker: campaigns and streams, cloaking, landing pages and PWA, postbacks, cost import, reports. It runs on a single inexpensive VPS (PHP + SQLite + Nginx) and is Keitaro-compatible via Click API, campaign tokens, and templates.
 
-This documentation is current for **v2.2.4**. For what changed in each version, see the [CHANGELOG](https://github.com/fenjo26/Orbitra.link/blob/main/CHANGELOG.md).
+This documentation is current for **v2.2.10**. For what changed in each version, see the [CHANGELOG](https://github.com/fenjo26/Orbitra.link/blob/main/CHANGELOG.md).
 
 ```bash
 wget -O orbitra-install.sh https://raw.githubusercontent.com/fenjo26/Orbitra.link/main/install.sh && bash orbitra-install.sh
@@ -15,7 +15,7 @@ New to Orbitra? Start with **[Beginner's guide: start here](Beginner-guide)**.
 - [Your first campaign, step by step](Guide-first-campaign) — domain, network, offer, source, campaign, test link, postback
 - [Connecting a domain](Guide-connecting-a-domain) · [Offers and affiliate networks](Guide-offers-and-affiliate-networks)
 - [Postbacks: what to tell your affiliate manager](Guide-postbacks)
-- [Streams: how traffic is distributed](Guide-streams-and-traffic-distribution) · [Stream filters](Guide-stream-filters)
+- [Streams: how traffic is distributed](Guide-streams-and-traffic-distribution) · [Stream filters](Guide-stream-filters) · [White page for moderation](Guide-white-page-for-moderation) · [Keitaro filters in Orbitra](Guide-Keitaro-filters-in-Orbitra)
 - [Cloaking for beginners](Guide-cloaking-for-beginners) · [Landing pages](Guide-landing-pages)
 - [PWA apps](Guide-PWA-apps) · [Push notifications to PWA users](Guide-push-notifications)
 - [Content Gallery](Guide-content-gallery) · [Creatives and creative testing](Guide-creatives-and-creative-testing)

@@ -32,7 +32,7 @@ Every filter has:
 | **Referrer** | Where the visitor came from | — |
 | **Day of Week**, **Time** | The visitor's local time (time zone from the geo database) | Only 9:00–21:00 |
 
-The country picker also has **Insert from geo profile** (ready sets like EU or CIS, editable under **⚙ → Geo profiles**) and **Add 'Unknown'** for visitors whose country could not be determined.
+The country picker also has **Insert from geo profile** (ready sets like EU or CIS, editable under **⚙ → Geo profiles**) and **Add 'Unknown'** for visitors whose country could not be determined (it matches them once a geo database is installed; without one the Country filter does not vote at all).
 
 Every filter applies on every entry point: the campaign link, KClient / Tracking Script (Click API), the `click.php` integration snippets (banners, WordPress, the exit-intent link) and **⚙ → Traffic simulation**.
 
@@ -40,10 +40,12 @@ Every filter applies on every entry point: the campaign link, KClient / Tracking
 
 ## Several filters: AND / OR
 
-When a stream has more than one filter, the **AND / OR** switch above the list decides how they combine:
+The **AND / OR** switch sits next to *Filters* in every stream, the way Keitaro's "Relation" does, and decides how the filters combine (with one filter or none it changes nothing):
 
 - **AND** — all filters must match (Germany **and** mobile);
 - **OR** — one is enough (country = DE **or** browser language = de).
+
+A new regular stream starts with **AND**, a new intercepting stream with **OR**. A moderator interceptor that lists many things to catch (bots, unreplaced `{{macros}}`, moderator IPs, referers…) needs **OR**, or nothing ever matches all of them at once. Step by step: [White page for moderation](Guide-white-page-for-moderation).
 
 ![Two filters combined with AND](https://raw.githubusercontent.com/fenjo26/Orbitra.link/main/docs/images/guides/fl-03-and.webp)
 
@@ -69,4 +71,4 @@ A filter that cannot decide (no geo database, no ISP data) does not vote: under 
 
 Use the test link with `&_dbg=1`: the trace shows every filter's vote — *match*, *no-match*, or *abstained* with the reason. See [Streams](Guide-streams-and-traffic-distribution#checking-the-routing).
 
-Reference: [Campaigns and streams → Filters](Campaigns-and-streams#filters).
+Coming from Keitaro: [Keitaro filters in Orbitra](Guide-Keitaro-filters-in-Orbitra). Reference: [Campaigns and streams → Filters](Campaigns-and-streams#filters).

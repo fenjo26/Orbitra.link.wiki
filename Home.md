@@ -21,7 +21,9 @@ New to Orbitra? Start with **[Beginner's guide: start here](Beginner-guide)**.
 - [Content Gallery](Guide-content-gallery) · [Creatives and creative testing](Guide-creatives-and-creative-testing)
 - [Metrics cheat sheet](Metrics-cheat-sheet) · [Glossary of abbreviations](Glossary)
 - [LeadForge: landings with an order form](Guide-LeadForge) · [CRM and anti-shaving](Guide-CRM)
-- [Geo databases](Guide-geo-databases) · [AI assistant (MCP)](Guide-AI-assistant-MCP)
+- [Analytics: reports and comparison](Guide-analytics-and-comparison) · [Campaign rules](Guide-campaign-rules) · [Link checks](Guide-link-checks)
+- [Team access: users and permissions](Guide-team-access)
+- [Geo databases](Guide-geo-databases) · [AI assistant in the panel](Guide-AI-assistant-in-the-panel) · [AI assistant (MCP)](Guide-AI-assistant-MCP)
 - 🇷🇺 [Все гайды на русском](https://github.com/fenjo26/Orbitra.link/blob/main/docs/ru/guide-start-here.md)
 
 ## Getting started
@@ -71,7 +73,7 @@ New to Orbitra? Start with **[Beginner's guide: start here](Beginner-guide)**.
 ## For developers
 
 - [Architecture](Architecture) — internals, crons, the database, development, releasing a version
-- Technical specs and write-ups: [load and SQLite](https://github.com/fenjo26/Orbitra.link/blob/main/docs/TZ_LOAD_PERFORMANCE.md), [SSL chains and privacy](https://github.com/fenjo26/Orbitra.link/blob/main/docs/TZ_SSL_CHAIN_AND_PRIVACY.md), [Web Push](https://github.com/fenjo26/Orbitra.link/blob/main/docs/TZ_PWA_PUSH.md), [logs, geo, streams](https://github.com/fenjo26/Orbitra.link/blob/main/docs/TZ_LOGS_GEO_STREAMS.md), [Media Core v1](Media-Core-v1), [LeadForge subid validation](LeadForge-subid-validation) (EN)
+- [LeadForge subid validation](LeadForge-subid-validation)
 - [Archive of outdated documents](https://github.com/fenjo26/Orbitra.link/blob/main/docs/archive/README.md)
 
 ## Support

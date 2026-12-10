@@ -14,6 +14,7 @@
 - [Keitaro filters in Orbitra](Guide-Keitaro-filters-in-Orbitra)
 - [Analytics & comparison](Guide-analytics-and-comparison)
 - [Campaign rules](Guide-campaign-rules)
+- [Change log](guide-change-log)
 - [Link checks](Guide-link-checks)
 - [Team access](Guide-team-access)
 - [Cloaking basics](Guide-cloaking-for-beginners)

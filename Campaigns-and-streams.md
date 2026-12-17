@@ -81,15 +81,17 @@ A stream's filters are combined with **AND** (all must match) or **OR** (one is 
 |---|---|
 | **Direct redirect to offer** | A redirect to an offer from the catalog (several offers rotated by weight) or to a direct URL. Every such transition is a click |
 | **Landing + Offer** | Shows a landing from which the visitor goes on to the offer. The offer is optional |
-| **Action** | Do nothing, 404, show text, show HTML, send to another campaign (the click is written to both) |
+| **Action** | Do nothing, 404, 403, 500, 503, show text, show HTML, send to another campaign (the click is written to both). 403 / 500 / 503 answer with nginx's stock error page, like an ordinary server; 503 adds `Retry-After: 3600`, so crawlers treat the page as temporarily down rather than gone |
 | **Cloaking** | Splits traffic between a safe page and a money page — see [Cloaking](Cloaking) |
 
 A new stream starts as *Direct redirect to offer*, so it shows offers only. To add a landing, switch the stream's schema to *Landing + Offer* (the hint under the offers does it in one click): the stream gains a **Landings** block next to **Offers**, as in Keitaro's "Landings and offers" schema.
 
 **Offer selection** in the "Landing + Offer" schema:
 
-- **After the click** (the default for new streams) — the offer is chosen when the visitor actually leaves the landing. LP clicks, LP CTR, and time to offer are honest.
+- **After the click** (the default for new streams) — the offer is chosen when the visitor actually leaves the landing. LP clicks, LP CTR, and time to offer are honest. Works on the campaign test link and on a stream with "Collect clicks" off too (since v2.4.5).
 - **Before the click** — every landing view counts as a click to the offer (legacy behavior, LP CTR around 100%).
+
+**Unseen first** (a checkbox under the offers in *Direct redirect to offer*, *Landing + Offer* and the cloaking money page): a returning visitor gets a landing and an offer of this stream they have not been shown yet, instead of the weights being rolled again. The weights still decide among the unseen ones. Once the visitor has seen every item, they get the one seen longest ago, so the stream cycles instead of repeating the favourite. Made for push, pop and in-page traffic, where the same people come back many times. Memory is the `orbitra_seen` cookie on the tracking domain (30 days, the last 30 items): no extra database work per click; a visitor who clears cookies starts over. Applies to clicks through the campaign link (`index.php`), including the deferred offer at `/?_lp=1`; the Click API and `click.php` keep the plain weighted pick.
 
 How to build the offer link on the landing itself (`{offer}`, `/?_lp=1`, passing `sub_id_N` to the offer) is covered in [Landing pages](Landing-pages).
 
@@ -102,9 +104,12 @@ Set on the offer. Macros and the SSRF check are the same for all types.
 | HTTP redirect | 302, the default |
 | JS redirect | An HTML page that navigates via JavaScript |
 | Meta Refresh | A `<meta http-equiv="refresh">` tag |
+| Double Meta Refresh | Two meta refresh pages with no referrer, the second one on the tracker (`/?_dm=…`): the offer and the network see neither the ad source nor your landing |
 | Iframe | The offer in a full-page iframe on your domain |
 | Form Submit | An auto-submitted POST form: tracking data in the request body |
 | curl proxy | The offer page served through your server with a `<base>` tag |
+
+**Double Meta Refresh** is also available on redirect landings, and a Keitaro stream with "Double meta" arrives as it is on import (it used to be simplified to Meta Refresh). The `/?_dm=` page is signed with the tracker's postback key and lives 5 minutes, so it cannot be used as an open redirect: a forged or expired link answers 404.
 
 **curl proxy** is the one type where the server itself fetches the offer page, so it follows the same rule as [preload landings](Landing-pages#preload-landings): the URL and every redirect must point to a public address, otherwise the visitor gets a plain redirect.
 
@@ -125,6 +130,10 @@ Campaign editor → **Rules** tab: "if these numbers over the last N hours, then
 
 **Check now** shows which targets would fire right now without doing anything. The rule's history is under the list. Rules run from `rotation_optimiser_cron.php`, so existing installs need no new crontab line. The campaign list marks campaigns with active rules with a ⚡ icon.
 
+
+### Flow diagram
+
+**List / Flow** in the streams header switches the pane to a diagram of the campaign's routing for the selected period: campaign → streams (in their order, coloured by type) → landings → offers and actions (404, 403, safe page, direct URL…). A ribbon's width is its share of the campaign's traffic; a configured route that carried nothing in the period is a thin dashed line, so a brand-new campaign still shows where traffic *would* go. Each node shows its visits, share and conversions; a landing also shows its CTR — with *offer after the click*, the offer ribbons out of a landing are real transitions, so the gap between what enters and what leaves is the landing's drop-off. Hover a node to highlight its routes, click a stream to open its card. Traffic of deleted streams is its own node so the totals add up. Data: `campaign_stream_stats&flow=1` (hits per stream × landing × offer, frozen statistics included).
 
 ### Other stream settings
 

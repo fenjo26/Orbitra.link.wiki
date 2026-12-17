@@ -433,6 +433,39 @@ only already available identifiers can be captured.
 
 ---
 
+## 4. Browser pixel on the tracker's pages
+
+When CAPI is not an option (no token, optimisation on leads), the plain browser pixel is enough, and Orbitra can put it on the pages for you. In **⚙ → Integrations → Pixel Vault** a Meta or TikTok profile has the switch **Browser pixel on the tracker's pages** (on by default for new profiles). With it the token is optional.
+
+Attach the profile to a campaign (campaign editor → pixel). From then on every page Orbitra serves for that campaign's clicks gets the pixel code in `<head>`: local landings, local offers and LeadForge offer pages, action HTML. One landing or offer works with a different pixel in every campaign; moving to another ad account means switching the profile, not editing the page.
+
+| Event (from the profile's Events list) | When |
+|---|---|
+| `PageView` | every served page |
+| `Lead` (Meta) / `SubmitForm` (TikTok) | when a form on the page is submitted, once per click; fired again on the next served page if the submit left before the request did |
+
+The lead's `eventID` is `<click id>_lead`, the same id the Conversions API event of a `lead` postback carries, so a profile with both a token and the browser pixel counts the lead once. Purchases stay server-side: the browser never sees the sale.
+
+**Pixel from the link (Keitaro-style).** A pixel id in the campaign link is added too: `?pixel=`, `?pixel_id=`, `?pixelid=`, `?fbpixel=`, `?fb_pixel=` for Meta, `?tt_pixel=`, `?ttpixel=`, `?tiktok_pixel=` for TikTok. One campaign can then serve several ad accounts, each ad carrying its own pixel; events are PageView and Lead. The Keitaro Facebook source template already passes `pixel`.
+
+**Thank-you page.** On a bundle's thank-you page the Lead fires on load — the page is only reached after the form handler accepted the lead. Recognised by file name (`.php`, `.html`, `.htm`): `thank_you`, `thank-you`, `thankyou`, `thanks`, `thx`, `success`, `order_success`, `spasibo`, `merci`, `gracias`, `danke`, `grazie`, `obrigado`, `dziekujemy`, `tesekkurler`. A local offer's HTML pages (`/offers/<id>/thanks.html`) count too — the web server used to hand them out as plain files, without the pixel.
+
+**How the tracker decides there was a lead:**
+
+| Situation | What the tracker does |
+|---|---|
+| A plain `<form>` | Lead when the form is submitted |
+| The thank-you page opens | Lead on load |
+| Both | One lead: the events share the `eventID`; in the same tab the second one is not even sent |
+| An AJAX form whose lead must count only once the server accepted it | Put `data-orbitra-lead="manual"` on the form and call `window.OrbitraPixelLead()` on a successful answer. Submitting the form then sends nothing — only that call does. |
+| A button without `<form>`, sent by script | No automatic Lead — call `window.OrbitraPixelLead()` on a successful answer |
+
+`window.OrbitraPixelLead()` can be called any number of times — the Lead goes once per click.
+
+**External landings ([Orbitra Pixel](Orbitra-Pixel)).** A landing on another domain with the campaign's tracking script gets the same pixels from the tracker when the click registers. `KTracking.reportConversion(0, 'lead')` also fires the browser Lead; a page can call `window.OrbitraPixelLead()` itself. If the page already has one of the pixel ids pasted in, tracking.js adds nothing.
+
+A pixel id already pasted into a page is not injected a second time.
+
 ## Files
 
 | Path | Role |

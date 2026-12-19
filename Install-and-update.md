@@ -97,7 +97,7 @@ Then open `http://<server-ip>/admin.php` and create the first administrator, as 
 - **Domains and SSL** work as on a bare server: park a domain in the panel, the container rewrites its nginx config and issues the certificate itself.
 - **Visitor IPs**: the compose file uses host networking (`network_mode: host`), so the tracker sees the real visitor IP. Published ports instead of host networking can make every click look like it comes from the Docker gateway (`172.17.0.1`) — then geo, cloaking and uniqueness stop working. On Docker Desktop (macOS / Windows), for a look around only, swap `network_mode` for the commented `ports:` block.
 - **Backup**: stop the container and copy the volume, e.g. `docker run --rm -v orbitra_orbitra-data:/data -v "$PWD":/b debian tar czf /b/orbitra-data.tgz -C /data .`
-- **Tags**: `latest` and the version (`2.5.4`, `2.5`) follow releases; `main` follows every push to the main branch.
+- **Tags**: `latest` and the version (`2.5.6`, `2.5`) follow releases; `main` follows every push to the main branch.
 - Build it yourself from the repository: `docker build -t orbitra .`
 
 ## Updating PHP
@@ -152,8 +152,12 @@ sudoers. Servers installed before 1.6.0 need a single run of
 `cli/server_setup.sh` as root after updating — the panel will show a banner with the command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/fenjo26/Orbitra.link/v1.6.0/cli/server_setup.sh | sudo ORBITRA_REF=v1.6.0 bash
+curl -fsSL https://raw.githubusercontent.com/fenjo26/Orbitra.link/main/cli/server_setup.sh -o /tmp/orbitra-server-setup.sh \
+  && sudo ORBITRA_REF=main bash /tmp/orbitra-server-setup.sh
 ```
+
+The banner's own command pins your version's release tag and falls back to `main`
+when that tag is not on GitHub; the command above is the same thing straight from `main`.
 
 The script is downloaded from the release tag, not from `/var/www/orbitra` (that directory
 belongs to the web user, and root must not execute files the web user
